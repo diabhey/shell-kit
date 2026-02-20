@@ -19,6 +19,8 @@ NC='\033[0m' # No Color
 
 # Dependencies required for full shell experience
 BREW_DEPS=(starship zsh-autosuggestions zsh-syntax-highlighting fd ripgrep)
+# APT package names differ from Homebrew names
+APT_DEPS=(starship zsh-autosuggestions zsh-syntax-highlighting fd-find ripgrep)
 
 # Paths
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -178,14 +180,7 @@ deploy_files() {
 # HOMEBREW DEPENDENCIES
 # ============================================================================
 
-install_dependencies() {
-  # Check if Homebrew is available
-  if ! command -v brew >/dev/null 2>&1; then
-    echo -e "${RED}Homebrew not found. Please install Homebrew first:${NC}"
-    echo "  /bin/bash -c \"\$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\""
-    return 1
-  fi
-
+install_dependencies_brew() {
   echo -e "${YELLOW}Checking Homebrew dependencies...${NC}"
 
   local to_install=()
@@ -223,6 +218,78 @@ install_dependencies() {
   fi
 
   echo ""
+}
+
+install_dependencies_apt() {
+  echo -e "${YELLOW}Checking apt dependencies...${NC}"
+
+  local to_install=()
+
+  # Map: apt package name -> check command
+  declare -A check_cmds=(
+    [fd-find]="fdfind fd"
+    [ripgrep]="rg"
+    [fzf]="fzf"
+    [bat]="batcat bat"
+    [zsh-autosuggestions]="/usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+    [zsh-syntax-highlighting]="/usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+  )
+
+  for pkg in "${APT_DEPS[@]}"; do
+    if [[ "$pkg" == "starship" ]]; then
+      # Starship is not in apt repos - check if installed via curl installer
+      if command -v starship >/dev/null 2>&1; then
+        echo -e "  ${GREEN}✓${NC} starship (installed)"
+      else
+        echo -e "  ${RED}✗${NC} starship (missing - install via: curl -sS https://starship.rs/install.sh | sh)"
+      fi
+      continue
+    fi
+
+    if dpkg -s "$pkg" &>/dev/null; then
+      echo -e "  ${GREEN}✓${NC} $pkg (installed)"
+    else
+      to_install+=("$pkg")
+      echo -e "  ${RED}✗${NC} $pkg (missing)"
+    fi
+  done
+
+  if [[ ${#to_install[@]} -gt 0 ]]; then
+    echo -e "${YELLOW}Installing: ${to_install[*]}${NC}"
+    sudo apt-get update -qq && sudo apt-get install -y "${to_install[@]}"
+  fi
+
+  # Create 'fd' symlink if fd-find is installed but 'fd' command is missing
+  if command -v fdfind >/dev/null 2>&1 && ! command -v fd >/dev/null 2>&1; then
+    mkdir -p "$HOME/.local/bin"
+    ln -sf "$(command -v fdfind)" "$HOME/.local/bin/fd"
+    echo -e "  ${GREEN}Symlinked:${NC} fd -> fdfind"
+  fi
+
+  # Create 'bat' symlink if batcat is installed but 'bat' command is missing
+  if command -v batcat >/dev/null 2>&1 && ! command -v bat >/dev/null 2>&1; then
+    mkdir -p "$HOME/.local/bin"
+    ln -sf "$(command -v batcat)" "$HOME/.local/bin/bat"
+    echo -e "  ${GREEN}Symlinked:${NC} bat -> batcat"
+  fi
+
+  if [[ ${#to_install[@]} -eq 0 ]]; then
+    echo -e "${GREEN}All dependencies up to date.${NC}"
+  fi
+
+  echo ""
+}
+
+install_dependencies() {
+  if command -v brew >/dev/null 2>&1; then
+    install_dependencies_brew
+  elif command -v apt-get >/dev/null 2>&1; then
+    install_dependencies_apt
+  else
+    echo -e "${RED}No supported package manager found (brew or apt).${NC}"
+    echo "Please install dependencies manually: fd, ripgrep, fzf, starship, zsh-autosuggestions, zsh-syntax-highlighting"
+    return 1
+  fi
 }
 
 # ============================================================================

@@ -83,15 +83,15 @@ EOF
 
   # Check dependencies
   if [[ "$mode" == "name" ]] && ! command -v fd >/dev/null; then
-    echo "Error: 'fd' is required for name search. Install with: brew install fd"
+    echo "Error: 'fd' is required for name search. Install with: brew install fd (macOS) or apt install fd-find (Ubuntu)"
     return 1
   fi
   if [[ "$mode" == "content" ]] && ! command -v rg >/dev/null; then
-    echo "Error: 'rg' (ripgrep) is required for content search. Install with: brew install ripgrep"
+    echo "Error: 'rg' (ripgrep) is required for content search. Install with: brew install ripgrep (macOS) or apt install ripgrep (Ubuntu)"
     return 1
   fi
   if [[ "$interactive" -eq 1 ]] && ! command -v fzf >/dev/null; then
-    echo "Warning: 'fzf' not found. Install with: brew install fzf"
+    echo "Warning: 'fzf' not found. Install with: brew install fzf (macOS) or apt install fzf (Ubuntu)"
     echo "Falling back to non-interactive mode..."
     interactive=0
   fi

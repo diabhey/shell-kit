@@ -12,16 +12,22 @@ alias codex2='codex --dangerously-bypass-approvals-and-sandbox'
 # ============================================================================
 
 # VS Code CLI
-export PATH="$PATH:/Applications/Visual Studio Code.app/Contents/Resources/app/bin"
+if [[ -d "/Applications/Visual Studio Code.app/Contents/Resources/app/bin" ]]; then
+  export PATH="$PATH:/Applications/Visual Studio Code.app/Contents/Resources/app/bin"
+fi
 
 # Homebrew libpq (PostgreSQL client tools)
-export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
+if [[ -d "/opt/homebrew/opt/libpq/bin" ]]; then
+  export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
+fi
 
-# uv (Python package manager) - installed via pipx
-export PATH="$PATH:/Users/bikram/.local/bin"
+# Local bin (uv, pipx, etc.)
+export PATH="$HOME/.local/bin:$PATH"
 
 # Antigravity
-export PATH="/Users/bikram/.antigravity/antigravity/bin:$PATH"
+if [[ -d "$HOME/.antigravity/antigravity/bin" ]]; then
+  export PATH="$HOME/.antigravity/antigravity/bin:$PATH"
+fi
 
 # ============================================================================
 # NVM (Node Version Manager)

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-**shell-kit** - Modular zsh configuration + Claude Code settings for macOS. Deploys both shell tools and Claude Code configuration.
+**shell-kit** - Modular zsh configuration + Claude Code settings for macOS and Linux (Ubuntu). Deploys both shell tools and Claude Code configuration.
 
 ## Deployment
 
@@ -98,3 +98,6 @@ myproject/
 
 Required: `fd`, `rg` (ripgrep)
 Optional: `fzf`, `bat`, `eza`, `starship`, `gh` (GitHub CLI for gwt-ship)
+
+**macOS:** `brew install fd ripgrep fzf bat eza starship gh`
+**Ubuntu:** `sudo apt install fd-find ripgrep fzf` (starship via curl installer, fd/bat may need symlinks - deploy.sh handles this)
