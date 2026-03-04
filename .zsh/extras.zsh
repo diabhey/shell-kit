@@ -6,6 +6,20 @@ alias claude2='claude --dangerously-skip-permissions'
 alias gemini2='gemini --yolo'
 alias codex2='codex --dangerously-bypass-approvals-and-sandbox'
 
+# ============================================================================
+# CLAUDE CODE CLI (Ubuntu/Linux: VS Code extension binary)
+# ============================================================================
+
+if ! command -v claude >/dev/null 2>&1; then
+  for _claude_ext_dir in "$HOME"/.vscode-server/extensions/anthropic.claude-code-*/resources/native-binary; do
+    if [[ -x "$_claude_ext_dir/claude" ]]; then
+      export PATH="$_claude_ext_dir:$PATH"
+      break
+    fi
+  done
+  unset _claude_ext_dir
+fi
+
 
 # ============================================================================
 # PATH EXPORTS

@@ -173,6 +173,13 @@ deploy_files() {
     echo -e "  ${GREEN}Deployed:${NC} ~/.zsh/$filename"
   done
 
+  # Starship config
+  if [[ -f "$SCRIPT_DIR/.config/starship.toml" ]]; then
+    mkdir -p "$HOME/.config"
+    cp "$SCRIPT_DIR/.config/starship.toml" "$HOME/.config/starship.toml"
+    echo -e "  ${GREEN}Deployed:${NC} ~/.config/starship.toml"
+  fi
+
   echo ""
 }
 
