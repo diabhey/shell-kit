@@ -20,6 +20,20 @@ Creates timestamped backups:
 
 After deployment: `source ~/.zshrc`
 
+`deploy.sh` copies its Claude and Codex files over the ones in `~`, so local edits to `~/.claude/settings.json`, `~/.claude/CLAUDE.md` or `~/.codex/config.toml` are lost. Read the diff before you confirm.
+
+### Codex and Cursor agent
+
+```bash
+./deploy-agents.sh    # Safe to re-run; merges instead of overwriting
+```
+
+Gives Codex and Cursor agent the Claude Code setup: session and tool-call logs, the dangerous-command guard, the Read() deny rules, and one shared instruction file. It edits `~/.codex/hooks.json`, `~/.cursor/hooks.json` and `~/.cursor/cli-config.json` in place. Before each run it backs them up to `~/.codex-backup/` and `~/.cursor-backup/`. Hooks from other tools stay first, so Codex trust entries for them remain valid.
+
+Codex runs a new hook only after you trust it. Open `codex` once after deploying and approve the shell-kit hooks.
+
+Instructions: `~/.codex/AGENTS.md` and `~/AGENTS.md` become symlinks to `~/.claude/CLAUDE.md`. Cursor agent has no global rules file, but it reads `AGENTS.md` in every parent folder, so `~/AGENTS.md` reaches projects under your home directory. A file that already has its own content is left alone.
+
 ## Architecture
 
 ```
@@ -39,7 +53,15 @@ zshrc                    # Loader + Homebrew + completions + starship + zsh plug
 .codex/
   config.toml            # Codex CLI settings (model, trust levels)
   tools/session-analyzer/ # Session analysis tool for Codex
+.cursor/
+  tools/session-analyzer/ # Session list, timeline and digest for Cursor agent
+.agents/hooks/
+  log-agent-event.sh     # Logs Codex/Cursor hook events to <project>/.<agent>-logs/
+  guard-agent-command.sh # Blocks ~/.ssh, ~/.aws, ~/.do-* access and rm -rf / or ~
+deploy-agents.sh         # Merges the above into ~/.codex and ~/.cursor
 ```
+
+The logger writes selected fields only. Cursor puts the account email in every hook payload, so the raw payload never reaches the log. It masks tokens, API keys and passwords in commands and prompts.
 
 ## Help Commands
 
@@ -48,6 +70,7 @@ zshrc                    # Loader + Homebrew + completions + starship + zsh plug
 - `hunt -h` - Search command help
 - `claude-session-analyzer --help` - Claude session analysis tool
 - `codex-session-analyzer --help` - Codex session analysis tool
+- `cursor-session-analyzer --help` - Cursor agent session analysis tool
 
 Most functions also support `--help` flag:
 - `gwt-ship --help`, `gwt-new --help`, `gwt-go --help`, `gwt-clone-bare --help`
@@ -94,9 +117,14 @@ myproject/
 - `codex-session-analyzer --latest --open` - View latest session trace
 - `codex-session-analyzer --latest --digest` - Markdown digest for session continuation
 
+**Cursor tools:**
+- `cursor-session-analyzer --list` - List all sessions
+- `cursor-session-analyzer --latest` - Timeline of the latest session
+- `cursor-session-analyzer --latest --digest` - Markdown digest for session continuation
+
 ## Dependencies
 
-Required: `fd`, `rg` (ripgrep)
+Required: `fd`, `rg` (ripgrep), `jq` (hooks)
 Optional: `fzf`, `bat`, `eza`, `starship`, `gh` (GitHub CLI for gwt-ship)
 
 **macOS:** `brew install fd ripgrep fzf bat eza starship gh`

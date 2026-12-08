@@ -7,6 +7,7 @@ Modular zsh configuration + AI coding assistant settings for macOS.
 - **Zsh configuration** - Git worktree commands, Docker aliases, unified search with `hunt`
 - **Claude Code settings** - Hooks, permissions, session analyzer
 - **Codex settings** - Config and session analyzer
+- **Codex + Cursor agent** - Same session logs, command guard and instructions as Claude Code (`./deploy-agents.sh`)
 
 ## Requirements
 
@@ -21,6 +22,7 @@ git clone https://github.com/bikramkgupta/shell-kit.git
 cd shell-kit
 ./deploy.sh
 source ~/.zshrc
+./deploy-agents.sh   # Codex and Cursor agent hooks, guard, shared instructions
 ```
 
 ## Quick Reference
@@ -31,6 +33,7 @@ dkhelp                         # Docker commands
 hunt -h                        # Search commands
 claude-session-analyzer --help # Claude session viewer
 codex-session-analyzer --help  # Codex session viewer
+cursor-session-analyzer --help # Cursor agent session viewer
 ```
 
 ## License
