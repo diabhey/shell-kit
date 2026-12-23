@@ -16,7 +16,7 @@ fi
 ```
 
 - **Dev container:** Full autonomy, safe to run commands freely
-- **Host machine:** Be more cautious with system-level operations
+- **Host machine:** Ask before destructive git operations, global package installs and system config changes
 
 ## Code Quality
 

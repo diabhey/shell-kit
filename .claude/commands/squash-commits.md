@@ -90,11 +90,11 @@ gh pr create --title "Squashed commits" --body "..." 2>/dev/null || git push --f
 
 ## Safety Rules
 
-1. NEVER force push to main/master without explicit confirmation
-2. ALWAYS create backup branch before rebase
-3. WARN if commits are already pushed to remote
-4. CHECK for open PRs that might be affected
-5. PRESERVE merge commits unless explicitly told to flatten
+1. Never force push to main/master without explicit confirmation: it rewrites history other clones depend on.
+2. Create the backup branch before any rebase, so the original commits stay reachable.
+3. Warn if the commits are already pushed to a remote.
+4. Check for open PRs the rewrite would affect.
+5. Preserve merge commits unless told to flatten them.
 
 ## Grouping Heuristics
 
